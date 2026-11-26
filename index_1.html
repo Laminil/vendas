@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laminil · Minhas vendas</title>
+<meta name="theme-color" content="#2B2622">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Laminil Vendas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+  html, body { margin: 0; height: 100%; background: #2B2622; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #FAF6EE; }
+  #entrar { display: none; color: #FAF6EE; font: 16px -apple-system, Segoe UI, Roboto, Arial, sans-serif; padding: 32px 20px; max-width: 460px; margin: 0 auto; }
+  #entrar h1 { font-size: 20px; margin: 0 0 8px; }
+  #entrar p { opacity: .8; line-height: 1.4; }
+  #entrar textarea { width: 100%; box-sizing: border-box; min-height: 90px; padding: 10px; border-radius: 8px; border: 0; font: inherit; }
+  #entrar button { margin-top: 12px; padding: 12px 18px; border: 0; border-radius: 8px; background: #B08858; color: #fff; font: inherit; font-weight: 600; }
+  #msg { color: #f3a99b; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="entrar">
+  <h1>Laminil · Minhas vendas</h1>
+  <p>Cole aqui o link de acesso que o Caio mandou (só precisa fazer isso uma vez neste celular).</p>
+  <textarea id="link" placeholder="https://...?v=NOME&k=..."></textarea>
+  <button id="ok" type="button">Entrar</button>
+  <div id="msg"></div>
+</div>
+<script>
+// Endereço do app no Google Apps Script (o mesmo que os vendedores usam hoje).
+const APP = 'https://script.google.com/macros/s/AKfycbwCSMaOicpafM2pSIXXMtJg5uLOFzlVc8fDTrC2OE4Qs7B2VwJAV2xDKYZWcr8E7U1hRg/exec';
+const CHAVE = 'laminil_acesso';
+
+function ler() { try { return JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (e) { return null; } }
+function gravar(a) { try { localStorage.setItem(CHAVE, JSON.stringify(a)); } catch (e) {} }
+function doLink(texto) {   // aceita o link inteiro ou só a parte ?v=...&k=...
+  try {
+    const s = String(texto || '').trim(), i = s.indexOf('?');
+    const p = new URLSearchParams(i >= 0 ? s.slice(i + 1) : s);
+    const v = (p.get('v') || '').trim(), k = (p.get('k') || '').trim();
+    return v && k ? { v: v, k: k } : null;
+  } catch (e) { return null; }
+}
+function abrir(a) {
+  document.getElementById('entrar').style.display = 'none';
+  const f = document.createElement('iframe');
+  f.src = APP + '?v=' + encodeURIComponent(a.v) + '&k=' + encodeURIComponent(a.k);
+  f.allow = 'camera; geolocation; clipboard-write';
+  f.title = 'Minhas vendas';
+  document.body.appendChild(f);
+}
+
+// 1) link com a chave (primeira vez) -> guarda no celular  2) sem chave no link -> usa a guardada  3) nada -> pede o link
+const doEndereco = doLink(location.search);
+if (doEndereco) gravar(doEndereco);
+const acesso = doEndereco || ler();
+if (acesso) abrir(acesso);
+else document.getElementById('entrar').style.display = 'block';
+
+document.getElementById('ok').addEventListener('click', () => {
+  const a = doLink(document.getElementById('link').value);
+  if (!a) { document.getElementById('msg').textContent = 'Esse link não tem o acesso (v=... e k=...). Confira com o Caio.'; return; }
+  gravar(a); abrir(a);
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
