@@ -1,5 +1,5 @@
 // Guarda a "casca" (esta página e os ícones) para o app abrir rápido. Os dados vêm sempre do app do Google.
-const VERSAO = 'casca-1';
+const VERSAO = 'casca-2';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icone-192.png', './icone-512.png', './icone-180.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(ARQUIVOS))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSAO).map((k) => caches.delete(k))))); self.clients.claim(); });
